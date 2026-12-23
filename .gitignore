@@ -1,0 +1,11 @@
+*.pth
+*.pt
+*.safetensors
+*.bin
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+runs/
+input.txt
+iqbal.txt
