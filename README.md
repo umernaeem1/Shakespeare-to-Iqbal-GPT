@@ -109,6 +109,20 @@ python figures.py
 
 The plots use the included logs, saved notebook output and text samples. They require neither training data nor weights.
 
+### Generate text without training
+
+Download **GPT-checkpoints-v1.zip** from this repository’s **Releases** section. Extract it in the repository root so the `checkpoints/` folder sits next to `gpt.py`. Each model has two files: the trained weights (`.pth`) and the exact character order used during training (`.vocab`). Keep each pair together. You don't need either training corpus to generate text.
+
+```bash
+python gpt.py sample shakespeare checkpoints/shakespeare_best.pth
+python gpt.py sample v2.1 checkpoints/v2.1_best.pth
+python gpt.py sample v3 checkpoints/v3_best.pth --temperature 0.7 --top-p 0.9
+```
+
+Each command starts with a newline and generates 1,000 characters. Add `--count 500` for a shorter passage or `--seed 42` to try another sample. If Urdu letters appear disconnected in the terminal, add `> poem.txt` to the command and open that file in an editor with Urdu support.
+
+### Train from scratch
+
 For training, download [Tiny Shakespeare](https://raw.githubusercontent.com/karpathy/ng-video-lecture/master/input.txt) as input.txt. For Urdu, supply the ordered UTF-8 iqbal.txt starting at ہمالہ, one line of verse per line. The script performs the final cleanup, not the upstream extraction from [Hugging Face](https://huggingface.co/datasets/muneebable/Allama_Iqbal_Poetry-Kulliyat_e_qbal). The input file and upstream extraction script are not bundled. To check whether you have the same input, run `shasum -a 256 iqbal.txt` on macOS. My file before the final cleanup had this SHA-256 digest:
 
 ```text
@@ -121,7 +135,7 @@ python gpt.py train v3 iqbal.txt
 python gpt.py sample v3 runs/v3_best.pth --temperature 0.7 --top-p 0.9
 ```
 
-Training writes the best state dictionary and its sorted character vocabulary to runs/. Keep the .pth and .vocab files together. A new run with the same version reuses those paths. Older checkpoints need a matching .vocab file containing the exact sorted characters, including the initial newline, with no added separators. No trained weights are included.
+Training writes the best state dictionary and its sorted character vocabulary to runs/. Keep the .pth and .vocab files together. A new run with the same version reuses those paths. Older checkpoints need a matching .vocab file containing the exact sorted characters, including the initial newline, with no added separators. The release checkpoints live in a separate folder so training won't overwrite them.
 
 The shared script uses AdamW at 0.0003, dropout 0.2 and training seed 1337. It averages 200 batches per split every 500 updates for Shakespeare or 250 for Urdu. The historical samples use a strict top-p cutoff; the cleaned sampler keeps the first character that reaches or exceeds the threshold. Numerical results can vary across devices.
 
